@@ -1,9 +1,10 @@
-<script setup lang="ts">
-import TheWelcome from '../components/TheWelcome.vue'
-</script>
+<!--&lt;!&ndash;<script setup lang="ts">&ndash;&gt;-->
+<!--// import TheWelcome from '../components/TheWelcome.vue'-->
+<!--&lt;!&ndash;</script>&ndash;&gt;-->
 
 <template>
   <main>
-    <TheWelcome />
+<!--    <TheWelcome />-->
+    <h2>Home</h2>
   </main>
 </template>
