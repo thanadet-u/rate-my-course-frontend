@@ -3,18 +3,29 @@
 import axios from 'axios'
 import type {App} from 'vue'
 
-interface AxiosOptions {
-  baseUrl?: string
-  token?: string
-}
+// interface AxiosOptions {
+//   baseUrl?: string
+//   token?: string
+// }
+//
+// export default {
+//   install: (app: App, options: AxiosOptions) => {
+//     app.config.globalProperties.$axios = axios.create({
+//       baseURL: options.baseUrl,
+//       headers: {
+//         Authorization: options.token ? `Bearer ${options.token}` : '',
+//       }
+//     })
+//   }
 
-export default {
-  install: (app: App, options: AxiosOptions) => {
-    app.config.globalProperties.$axios = axios.create({
-      baseURL: options.baseUrl,
-      headers: {
-        Authorization: options.token ? `Bearer ${options.token}` : '',
-      }
-    })
-  }
-}
+const axiosInstance = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080', // Use environment variable or fallback
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  withCredentials: true, // If your backend requires cookies for authentication
+});
+
+export default axiosInstance;
+
+// }
