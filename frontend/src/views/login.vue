@@ -1,5 +1,7 @@
 <template>
   <v-sheet class="mx-auto" width="300">
+    <div class="text-h2 pa-2 text-center"> Login </div>
+
     <v-form ref="form">
       <v-text-field
         v-model="username"
