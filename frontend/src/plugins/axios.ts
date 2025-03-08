@@ -19,14 +19,14 @@ import axios from 'axios'
 //     app.provide("axios", axiosInstance)
 //   }
 //
+// }
 const axiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080', // Use environment variable or fallback
+  baseURL: import.meta.env.VITE_API_BASE_URL || '', // Use environment variable or fallback
   headers: {
-    'Content-Type': 'application/json',
+    'Content-Type': 'application/x-www-form-urlencoded',
   },
   // withCredentials: true, // If your backend requires cookies for authentication
 });
 
 export default axiosInstance;
 
-// }
