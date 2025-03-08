@@ -23,7 +23,7 @@ import axios from 'axios'
 const axiosInstance = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '', // Use environment variable or fallback
   headers: {
-    'Content-Type': 'application/x-www-form-urlencoded',
+    'Content-Type': 'application/x-www-form-urlencoded', // send URL-encoded form data instead of json
   },
   // withCredentials: true, // If your backend requires cookies for authentication
 });
