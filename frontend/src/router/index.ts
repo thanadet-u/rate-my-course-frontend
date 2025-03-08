@@ -51,6 +51,10 @@ router.beforeEach(async (to, from, next) => {
     authStore.clearUser();
   }
 
+  if (authStore.isLoggedIn && to.name === 'login') {
+    next({ name: 'home' }) // make sure authenticated user cannot access login page
+  }
+
   if (!authStore.isLoggedIn && to.name !== 'login') {
     next({ name: 'login' }); // redirects to /login if the user is not logged in
   } else {
