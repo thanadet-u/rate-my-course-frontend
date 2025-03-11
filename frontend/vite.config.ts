@@ -32,7 +32,7 @@ export default defineConfig({
     },
     proxy: {
       '/api': { // Redirects API calls to backend
-        target: 'http://localhost:8081',
+        target: 'https://perthssc.xyz',
         changeOrigin: true,
         secure: false,
         ws: true,
