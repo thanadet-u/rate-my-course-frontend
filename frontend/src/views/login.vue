@@ -37,8 +37,8 @@ const form = ref()
 const username = ref("")
 const password = ref("")
 
-const usernameRules = ref([ (v) => !!v || 'Username is required',])
-const passwordRules = ref([ (v) => !!v || 'Password is required',])
+const usernameRules = ref([ (v: string) => !!v || 'Username is required',])
+const passwordRules = ref([ (v: string) => !!v || 'Password is required',])
 
 
 const backendUrl = '/api/login'
