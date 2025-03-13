@@ -1,6 +1,5 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
-// import HomeView from '../views/HomeView.vue'
-import Home from "@/views/Home.vue";
+import HomeView from "@/views/HomeView.vue";
 import { useAuthStore } from "@/stores";
 import axios from '@/plugins/axios'
 
@@ -10,7 +9,12 @@ const router = createRouter({
     {
       path: '/',
       name: 'home',
-      component: Home,
+      component: HomeView,
+    },
+    {
+      path: '/home',
+      name: 'home',
+      component: HomeView,
     },
     {
       path: '/about',
@@ -18,11 +22,11 @@ const router = createRouter({
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
-      component: () => import('../views/About.vue'),
+      component: () => import('../views/AboutView.vue'),
     },    {
       path: '/login',
       name: 'login',
-      component: () => import('../views/login.vue'),
+      component: () => import('../views/LoginView.vue'),
     },
   ],
 })
