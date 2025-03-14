@@ -8,8 +8,7 @@ const router = createRouter({
   routes: [
     {
       path: '/',
-      name: 'home',
-      component: HomeView,
+      redirect: '/home',
     },
     {
       path: '/home',
@@ -23,10 +22,16 @@ const router = createRouter({
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
       component: () => import('../views/AboutView.vue'),
-    },    {
+    },
+    {
       path: '/login',
       name: 'login',
       component: () => import('../views/LoginView.vue'),
+    },
+    {
+      path: '/signup',
+      name: 'signup',
+      component: () => import('../views/SignupView.vue'),
     },
   ],
 })
@@ -54,10 +59,8 @@ router.beforeEach(async (to, from, next) => {
 
   if (authStore.isLoggedIn && to.name === 'login') {
     next({ name: 'home' }) // make sure authenticated user cannot access login page
-  }
-
-  if (!authStore.isLoggedIn && to.name !== 'login') {
-    next({ name: 'login' }); // redirects to /login if the user is not logged in
+  } else if (!authStore.isLoggedIn && to.name !== 'signup' && to.name !== 'login') {
+    next({ name: 'signup' }); // redirects to /signup if the user is not logged in
   } else {
     next();
   }
