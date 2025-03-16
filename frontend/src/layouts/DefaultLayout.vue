@@ -14,7 +14,11 @@
 
         <!-- Navigation Buttons -->
         <div class="nav-buttons">
-          <v-btn class="nav-btn" variant="outlined" to="/login">Log In</v-btn>
+          <v-btn v-if="authStore.isLoggedIn" class="nav-btn" variant="outlined"
+                  @click="logout">
+            Log Out
+          </v-btn>
+          <v-btn v-else class="nav-btn" variant="outlined" to="/login">Log In</v-btn>
           <v-btn class="signup-btn" variant="outlined" to="/signup">Sign Up</v-btn>
         </div>
       </div>
@@ -42,6 +46,24 @@
 
 
 <script setup lang="ts">
+import { useAuthStore } from "@/stores";
+import axios from "@/plugins/axios.ts";
+import router from "@/router";
+
+const authStore = useAuthStore(); // to get if the user is logged in or not
+
+const backendUrl = "/api/logout"
+
+async function logout() {
+  try {
+    const response = await axios.get(backendUrl);
+    if (response.data.success) {
+      await router.push({ path: '/login' })
+    }
+  } catch (error) {
+    console.error(error)
+  }
+}
 </script>
 
 <style scoped>
