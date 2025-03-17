@@ -33,6 +33,12 @@ const router = createRouter({
       name: 'signup',
       component: () => import('../views/SignupView.vue'),
     },
+
+    {
+      path: '/edituser',
+      name: 'edituser',
+      component: () => import('../views/EditUserView.vue'),
+    }
   ],
 })
 
