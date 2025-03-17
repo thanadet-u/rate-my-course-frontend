@@ -1,81 +1,33 @@
-<!--<script setup lang="ts">-->
-<!--import { ref, onMounted } from 'vue'-->
-<!--import axios from '@/plugins/axios'-->
-<!--// import {RouterLink} from "vue-router";-->
-
-<!--// create a reactive variable to store the display name-->
-<!--const displayName = ref<string>('')-->
-
-<!--/**-->
-<!-- * Function to fetch display name from the server-->
-<!-- * @throws {Error} if there is an error fetching the display name-->
-<!-- */-->
-<!--const fetchDisplayName = async () => {-->
-<!--  try {-->
-<!--    // Get reqeust to fetch display name from /api/displayName-->
-<!--    const response = await axios.get<string>('/api/displayName', {withCredentials: true});-->
-<!--    // assign displayName to the response-->
-<!--    displayName.value = response.data;-->
-<!--  } catch (error) {-->
-<!--    console.error('Error fetching display name:', error);-->
-<!--  }-->
-<!--};-->
-
-<!--onMounted(fetchDisplayName);-->
-<!--</script>-->
-
-<!--<template>-->
-<!--<main>-->
-<!--  <h1>Home</h1>-->
-<!--  <p>Welcome {{ displayName }} to the home page</p>-->
-<!--</main>-->
-<!--  <nav>-->
-<!--    <RouterLink to="/">Home</RouterLink>-->
-<!--    <RouterLink to="/about">About</RouterLink>-->
-<!--    <RouterLink to="/login">Login</RouterLink>-->
-<!--  </nav>-->
-<!--</template>-->
-
-<!--<style scoped>-->
-
-<!--</style>-->
 <template>
   <v-main class="bg-white">
     <v-container fluid>
+      <!-- Major Buttons Grid -->
       <v-row>
-        <!-- Main Content Area -->
-        <v-col cols="12" md="9">
-          <!-- Course List -->
-          <div class="course-list">
-            <v-card
-              v-for="course in courses"
-              :key="course.id"
-              class="mb-4 rounded-lg"
-              elevation="1"
+        <v-col
+          v-for="major in majors"
+          :key="major.major_id"
+          cols="12" sm="6" md="3"
+          class="d-flex justify-center"
+        >
+          <v-hover v-slot="{ isHovering, props }">
+            <v-btn
+              v-bind="props"
+              :elevation="isHovering ? 4 : 1"
+              :class="['major-btn', { 'is-hovering': isHovering }]"
+              variant="outlined"
+              height="120"
+              min-width="220"
             >
-              <v-card-text class="d-flex align-center pa-4">
-                <!-- Course Rating Square -->
-                <div class="rating-square mr-4">
-                  <div class="rating-box bg-light-green-accent-3 d-flex align-center justify-center">
-                    <span class="text-h3 font-weight-bold">#</span>
-                  </div>
-                  <div class="text-caption text-center mt-1"># ratings</div>
+              <div class="major-content">
+                <div class="major-code" :class="{ 'hide': isHovering }">
+                  {{ major.majorCode }}
                 </div>
-
-                <!-- Course Information -->
-                <div>
-                  <div class="text-h5 font-weight-bold">{{ course.code }} {{ course.name }}</div>
+                <div class="major-name" :class="{ 'show': isHovering }">
+                  {{ major.majorName }}
                 </div>
-              </v-card-text>
-            </v-card>
-          </div>
-        </v-col>
-
-        <!-- Advertisement Sidebar -->
-        <v-col cols="12" md="3">
-          <v-card height="600" class="bg-grey-lighten-3 d-flex align-center justify-center">
-            <div class="text-h4 font-weight-bold">AD</div>
-          </v-card>
+              </div>
+            </v-btn>
+          </v-hover>
         </v-col>
       </v-row>
     </v-container>
@@ -83,64 +35,99 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { type Major } from '@/stores'
+import { onMounted, ref } from 'vue'
+import axios from '@/plugins/axios.ts'
 
+const majors = ref<Major[]>([])
 
-// Sample course data
-const courses = ref([
-  {
-    id: 1,
-    code: 'Course Code',
-    name: 'Course Name',
-    ratings: 42
-  },
-  {
-    id: 2,
-    code: 'Course Code',
-    name: 'Course Name',
-    ratings: 28
-  },
-  {
-    id: 3,
-    code: 'Course Code',
-    name: 'Course Name',
-    ratings: 15
-  },
-  {
-    id: 4,
-    code: 'Course Code',
-    name: 'Course Name',
-    ratings: 37
-  },
-  {
-    id: 5,
-    code: 'Course Code',
-    name: 'Course Name',
-    ratings: 22
+const fetchMajors = async () => {
+  try {
+    const response = await axios.get('/api/majors')
+    console.log(response.data)
+    majors.value = response.data
+    console.log(majors.value)
+  } catch (error) {
+    console.error('Get majors failed:', error)
   }
-])
+}
+
+onMounted(() => { fetchMajors() })
 </script>
 
 <style scoped>
-.rating-square {
-  width: 80px;
+.major-btn {
+  position: relative;
+  font-weight: 900;
+  text-transform: uppercase;
+  border-radius: 50px;
+  font-size: 1.5rem;
+  letter-spacing: 1px;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  border-width: 4px !important;
+  margin: 12px;
+  border-color: currentColor !important;
 }
 
-.rating-box {
-  width: 80px;
-  height: 80px;
-  border-radius: 8px;
+.major-btn:hover {
+  transform: scale(1.05);
+}
+
+.major-content {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+}
+
+.major-code, .major-name {
+  position: absolute;
+  width: 100%;
+  text-align: center;
+  transition: all 0.3s ease;
+  line-height: 1.2;
+}
+
+.major-code {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.major-name {
+  opacity: 0;
+  transform: translateY(20px);
+  font-size: 1.2rem;
+  white-space: normal;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.major-code.hide {
+  opacity: 0;
+  transform: translateY(-20px);
+}
+
+.major-name.show {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* Responsive adjustments */
 @media (max-width: 600px) {
-  .rating-box {
-    width: 60px;
-    height: 60px;
+  .major-btn {
+    height: 80px;
+    min-width: 160px;
+    font-size: 1rem;
   }
+}
 
-  .rating-square {
-    width: 60px;
-  }
+.extra-bold {
+  text-shadow: 0px 1px, 1px 0px, 1px 1px;
 }
 </style>
