@@ -17,9 +17,10 @@
               variant="outlined"
               height="120"
               min-width="220"
+              @click="toCourses(major.major_id)"
             >
               <div class="major-content">
-                <div class="major-code" :class="{ 'hide': isHovering }">
+                <div class="major-code extra-bold" :class="{ 'hide': isHovering }">
                   {{ major.majorCode }}
                 </div>
                 <div class="major-name" :class="{ 'show': isHovering }">
@@ -37,18 +38,25 @@
 <script setup lang="ts">
 import { type Major } from '@/stores'
 import { onMounted, ref } from 'vue'
+import router from "@/router";
 import axios from '@/plugins/axios.ts'
 
 const majors = ref<Major[]>([])
 
-const fetchMajors = async () => {
+async function fetchMajors() {
   try {
     const response = await axios.get('/api/majors')
-    console.log(response.data)
     majors.value = response.data
-    console.log(majors.value)
   } catch (error) {
     console.error('Get majors failed:', error)
+  }
+}
+
+async function toCourses(major_id: number) {
+  try {
+    await router.push({ path: '/courses', query: { major_id: major_id } });
+  } catch (error) {
+    console.error('Get courses failed:', error);
   }
 }
 
@@ -101,11 +109,13 @@ onMounted(() => { fetchMajors() })
   opacity: 0;
   transform: translateY(20px);
   font-size: 1.2rem;
+  font-weight: bold;
   white-space: normal;
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+  width: fit-content;
 }
 
 .major-code.hide {
