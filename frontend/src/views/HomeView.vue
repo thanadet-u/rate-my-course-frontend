@@ -5,7 +5,7 @@
       <v-row>
         <v-col
           v-for="major in majors"
-          :key="major.major_id"
+          :key="major.majorId"
           cols="12" sm="6" md="3"
           class="d-flex justify-center"
         >
@@ -17,7 +17,7 @@
               variant="outlined"
               height="120"
               min-width="220"
-              @click="toCourses(major.major_id)"
+              @click="toCourses(major.majorId)"
             >
               <div class="major-content">
                 <div class="major-code extra-bold" :class="{ 'hide': isHovering }">
@@ -52,9 +52,9 @@ async function fetchMajors() {
   }
 }
 
-async function toCourses(major_id: number) {
+async function toCourses(majorId: number) {
   try {
-    await router.push({ path: '/courses', query: { major_id: major_id } });
+    await router.push({ path: '/courses', query: { majorId: majorId } });
   } catch (error) {
     console.error('Get courses failed:', error);
   }

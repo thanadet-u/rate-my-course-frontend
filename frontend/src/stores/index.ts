@@ -8,7 +8,7 @@ interface User {
 }
 
 export interface Major {
-  major_id: number;
+  majorId: number;
   majorCode: string | null;
   majorName: string | null;
 }
