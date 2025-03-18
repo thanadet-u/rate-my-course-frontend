@@ -19,7 +19,11 @@
             Log Out
           </v-btn>
           <v-btn v-else class="nav-btn" variant="outlined" to="/login">Log In</v-btn>
-          <v-btn class="signup-btn" variant="outlined" to="/signup">Sign Up</v-btn>
+
+          <v-btn v-if="authStore.isLoggedIn" class="signup-btn" variant="outlined" to="/edituser">Edit User</v-btn>
+          <v-btn v-else class="signup-btn" variant="outlined" to="/signup">Sign Up</v-btn>
+
+
         </div>
       </div>
     </v-app-bar>
