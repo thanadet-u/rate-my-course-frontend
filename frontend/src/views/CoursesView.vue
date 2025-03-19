@@ -52,7 +52,7 @@
               :key="course.courseId"
               class="mb-4 rounded-lg"
               elevation="1"
-              @click="toReviews(Review)"
+              @click="toReviews(course.courseId)"
             >
               <v-card-text class="d-flex align-center pa-4">
                 <!-- Course Rating Square -->
@@ -60,7 +60,7 @@
                   <div
                     class="rating-box bg-light-green-accent-3 d-flex align-center justify-center"
                   >
-                    <span class="text-h3 font-weight-bold">{{ course.totalRatings / course.numReviews }}</span>
+                    <span class="text-h3 font-weight-bold">{{ course.numReviews === 0 ? 0 : course.totalRatings / course.numReviews }}</span>
                   </div>
                   <div class="text-caption text-center mt-1">{{ course.numReviews }} ratings</div>
                 </div>
@@ -101,7 +101,6 @@ async function fetchCourses() {
       { params: { majorId: useRoute().query.majorId } })
 
     courses.value = response.data;
-    console.log(courses.value)
   } catch (error) {
     console.error('Get courses failed:', error)
   }

@@ -39,8 +39,8 @@ const router = createRouter({
       component: () => import('../views/CoursesView.vue'),
     },
     {
-      path: '/edituser',
-      name: 'edituser',
+      path: '/editUser',
+      name: 'editUser',
       component: () => import('../views/EditUserView.vue'),
     },
     {
@@ -61,7 +61,7 @@ router.beforeEach(async (to, from, next) => {
     if (response.data.username) {
       authStore.setLoggedInUser({
         username: response.data.username,
-        name: response.data.name,
+        displayName: response.data.displayName,
         role: response.data.role,
       });
     } else {
