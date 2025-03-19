@@ -15,63 +15,164 @@
         <!-- Navigation Buttons -->
         <div class="nav-buttons">
           <v-btn v-if="authStore.isLoggedIn" class="nav-btn" variant="outlined"
-                  @click="logout">
+                 @click="logout">
             Log Out
           </v-btn>
           <v-btn v-else class="nav-btn" variant="outlined" to="/login">Log In</v-btn>
 
-          <v-btn v-if="authStore.isLoggedIn" class="signup-btn" variant="outlined" to="/edituser">Edit User</v-btn>
+          <!-- Button to Open Edit User Modal -->
+          <v-btn v-if="authStore.isLoggedIn" class="signup-btn" variant="outlined" @click="editUserDialog = true">
+            Edit User
+          </v-btn>
           <v-btn v-else class="signup-btn" variant="outlined" to="/signup">Sign Up</v-btn>
-
-
         </div>
       </div>
     </v-app-bar>
-    <!-- Main Content (Injected Page Content) -->
+
+    <!-- Main Content -->
     <v-main>
-      <slot />  <!-- This is where LoginView or other pages will be rendered -->
+      <slot />
     </v-main>
-  <v-footer class="footer" app>
-    <v-container>
-      <div class="footer-content">
-        <div>
-          <div class="footer-title">RateMyClass</div>
+
+    <!-- Edit User Modal -->
+    <v-dialog v-model="editUserDialog" max-width="500px">
+      <v-card class="edit-card" elevation="1">
+        <v-card-title class="edit-title">Edit User</v-card-title>
+
+        <v-form ref="form">
+          <v-card-text>
+            <div class="input-label">Display Name</div>
+            <v-text-field
+              v-model="displayName"
+              :rules="displayNameRules"
+              placeholder="Enter new display name"
+              variant="outlined"
+              density="comfortable"
+              class="input-field"
+            >
+            </v-text-field>
+
+            <div class="input-label">New Password</div>
+            <v-text-field
+              v-model="password"
+              :rules="passwordRules"
+              placeholder="Enter new password"
+              variant="outlined"
+              density="comfortable"
+              type="password"
+              class="input-field"
+            >
+            </v-text-field>
+
+            <div class="input-label">Confirm Password</div>
+            <v-text-field
+              v-model="confirmPassword"
+              :rules="confirmPasswordRules"
+              placeholder="Confirm new password"
+              variant="outlined"
+              density="comfortable"
+              type="password"
+              class="input-field"
+            >
+            </v-text-field>
+          </v-card-text>
+
+          <v-card-actions class="dialog-actions">
+            <v-btn variant="outlined" color="red" @click="editUserDialog = false">Cancel</v-btn>
+            <v-btn class="save-btn" block size="large" height="50" @click="submit">
+              Save Changes
+            </v-btn>
+          </v-card-actions>
+        </v-form>
+      </v-card>
+    </v-dialog>
+
+    <!-- Footer -->
+    <v-footer class="footer" app>
+      <v-container>
+        <div class="footer-content">
+          <div>
+            <div class="footer-title">RateMyClass</div>
+          </div>
+          <div>
+            <div class="footer-title">Contact Us</div>
+            <p>Email: support@ratemyclass.edu</p>
+            <p>Phone: (123) 456-7890</p>
+          </div>
         </div>
-        <div>
-          <div class="footer-title">Contact Us</div>
-          <p>Email: support@ratemyclass.edu</p>
-          <p>Phone: (123) 456-7890</p>
-        </div>
-      </div>
-    </v-container>
-  </v-footer>
+      </v-container>
+    </v-footer>
   </v-app>
 </template>
 
 
+
 <script setup lang="ts">
+import { ref } from "vue";
 import { useAuthStore } from "@/stores";
 import axios from "@/plugins/axios.ts";
 import router from "@/router";
 
-const authStore = useAuthStore(); // to get if the user is logged in or not
+const authStore = useAuthStore(); // To check if user is logged in
 
-const backendUrl = "/api/logout"
+const editUserDialog = ref(false); // Controls modal visibility
+const form = ref();
+const displayName = ref("");
+const password = ref("");
+const confirmPassword = ref("");
+
+const displayNameRules = ref([
+  (v: string) => !!v || "Display Name is required",
+]);
+
+const passwordRules = ref([
+  (v: string) => !!v || "Password is required",
+]);
+
+const confirmPasswordRules = ref([
+  (v: string) => !!v || "Confirm password is required",
+  (v: string) => v === password.value || "Passwords must match",
+]);
+
+const backendUrl = "/api/update";
+
+async function submit() {
+  const isValid = await form.value?.validate();
+  if (!isValid) return;
+
+  try {
+    const response = await axios.post(backendUrl, {
+      displayName: displayName.value,
+      password: password.value,
+      confirmPassword: confirmPassword.value,
+    });
+
+    if (response.data.success) {
+      console.log("User updated successfully!");
+      editUserDialog.value = false; // Close modal after saving
+    } else {
+      console.error("Update failed:", response.data.message);
+    }
+  } catch (error) {
+    console.error("Error updating user:", error);
+  }
+}
 
 async function logout() {
   try {
-    const response = await axios.get(backendUrl);
+    const response = await axios.get("/api/logout");
     if (response.data.success) {
-      await router.push({ path: '/login' })
+      await router.push({ path: "/login" });
     }
   } catch (error) {
-    console.error(error)
+    console.error(error);
   }
 }
 </script>
 
-<style scoped>
 
+
+<style scoped>
 .app-bar {
   background-color: black;
 }
@@ -125,4 +226,40 @@ async function logout() {
   font-size: 1.2rem;
   margin-bottom: 8px;
 }
+
+.dialog-actions {
+  display: flex;
+  justify-content: space-between;
+}
+
+.edit-card {
+  padding: 32px;
+  border-radius: 8px;
+}
+
+.edit-title {
+  text-align: center;
+  font-weight: bold;
+  font-size: 1.5rem;
+  margin-bottom: 16px;
+}
+
+.input-label {
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+
+.input-field {
+  margin-bottom: 16px;
+}
+
+.save-btn {
+  background-color: #28a745;
+  color: white;
+  font-size: 0.875rem;
+  padding: 6px 12px;
+  min-width: 100px;
+}
+
 </style>
+
