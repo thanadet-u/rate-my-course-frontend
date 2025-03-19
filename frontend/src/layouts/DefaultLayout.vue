@@ -30,7 +30,7 @@
     </v-app-bar>
 
     <!-- Main Content -->
-    <v-main>
+    <v-main class="main-content">
       <slot />
     </v-main>
 

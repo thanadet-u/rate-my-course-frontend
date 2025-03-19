@@ -52,6 +52,7 @@
               :key="course.course_id"
               class="mb-4 rounded-lg"
               elevation="1"
+              @click="toReviews(Review)"
             >
               <v-card-text class="d-flex align-center pa-4">
                 <!-- Course Rating Square -->
@@ -89,6 +90,7 @@ import {type Course} from '@/stores'
 import {onMounted, ref} from 'vue'
 import {useRoute} from "vue-router";
 import axios from '@/plugins/axios.ts'
+import router from "@/router";
 
 const courses = ref<Course[]>([])
 
@@ -101,6 +103,14 @@ async function fetchCourses() {
     courses.value = response.data;
   } catch (error) {
     console.error('Get courses failed:', error)
+  }
+}
+
+async function toReviews(courseId: number) {
+  try {
+    await router.push({ path: '/reviewsPage', query: { courseId: courseId } });
+  } catch (error) {
+    console.error('Get courses failed:', error);
   }
 }
 

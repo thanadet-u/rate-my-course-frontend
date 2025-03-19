@@ -42,6 +42,11 @@ const router = createRouter({
       path: '/edituser',
       name: 'edituser',
       component: () => import('../views/EditUserView.vue'),
+    },
+    {
+      path: '/reviewsPage',
+      name: 'reviewsPage',
+      component: () => import('../views/ReviewsView.vue'),
     }
   ],
 })
@@ -70,7 +75,7 @@ router.beforeEach(async (to, from, next) => {
   if (authStore.isLoggedIn && to.name === 'login') {
     next({ name: 'home' }) // make sure authenticated user cannot access login page
   } else if (!authStore.isLoggedIn && to.name !== 'signup' && to.name !== 'login') {
-    next({ name: 'signup' }); // redirects to /signup if the user is not logged in
+    next({ name: 'home' }); // redirects to /home if the user is not logged in
   } else {
     next();
   }
