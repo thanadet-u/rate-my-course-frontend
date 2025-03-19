@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 
 interface User {
   username: string | null;
-  name: string | null;
+  displayName: string | null;
   role: string;
 }
 
@@ -19,11 +19,31 @@ export interface Course {
   courseName: string | null;
   totalRatings: number;
   numReviews: number;
+  prerequisites: string | null;
+  corequisites: string | null;
+  description: string;
+  difficulty: number;
+}
+
+export interface Review {
+  reviewId: number;
+  courseId: number;
+  user: User;
+  rating: number;
+  comment: string;
+  workload: number;
+  teachingClarity: number;
+  contentComplexity: number;
+  likes: number;
+  dislikes: number;
+  grade: string;
+  date: string;
+
 }
 
 export const useAuthStore = defineStore('auth', () => {
   const isLoggedIn = ref(false);
-  const user = ref<User>({ username: null, name: null, role: '' });
+  const user = ref<User>({ username: null, displayName: null, role: '' });
 
   function setLoggedInUser(payload: User) {
     isLoggedIn.value = true;
@@ -32,7 +52,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   function clearUser() {
     isLoggedIn.value = false;
-    user.value = { username: null, name: null, role: '' };
+    user.value = { username: null, displayName: null, role: '' };
   }
 
   return { isLoggedIn, user, setLoggedInUser, clearUser };
