@@ -14,10 +14,11 @@ export interface Major {
 }
 
 export interface Course {
-  course_id: number;
+  courseId: number;
   courseCode: string | null;
   courseName: string | null;
-  rating: number;
+  totalRatings: number;
+  numReviews: number;
 }
 
 export const useAuthStore = defineStore('auth', () => {

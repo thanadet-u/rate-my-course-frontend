@@ -72,10 +72,13 @@ router.beforeEach(async (to, from, next) => {
     authStore.clearUser();
   }
 
-  if (authStore.isLoggedIn && to.name === 'login') {
+  if (authStore.isLoggedIn && (to.name === 'login' || to.name === 'signup')) {
     next({ name: 'home' }) // make sure authenticated user cannot access login page
-  } else if (!authStore.isLoggedIn && to.name !== 'signup' && to.name !== 'login') {
-    next({ name: 'home' }); // redirects to /home if the user is not logged in
+    /*
+    Perth, Please Implement
+      } else if (!authStore.isLoggedIn && to.name === 'review/add') {
+      next({ name: 'login' }); // redirects to /login if the user is not logged in
+    */
   } else {
     next();
   }

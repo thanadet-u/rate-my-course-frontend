@@ -49,7 +49,7 @@
           <div class="course-list">
             <v-card
               v-for="course in courses"
-              :key="course.course_id"
+              :key="course.courseId"
               class="mb-4 rounded-lg"
               elevation="1"
               @click="toReviews(Review)"
@@ -60,9 +60,9 @@
                   <div
                     class="rating-box bg-light-green-accent-3 d-flex align-center justify-center"
                   >
-                    <span class="text-h3 font-weight-bold">{{ course.rating }}</span>
+                    <span class="text-h3 font-weight-bold">{{ course.totalRatings / course.numReviews }}</span>
                   </div>
-                  <div class="text-caption text-center mt-1"># ratings</div>
+                  <div class="text-caption text-center mt-1">{{ course.numReviews }} ratings</div>
                 </div>
 
                 <!-- Course Information -->
@@ -101,6 +101,7 @@ async function fetchCourses() {
       { params: { majorId: useRoute().query.majorId } })
 
     courses.value = response.data;
+    console.log(courses.value)
   } catch (error) {
     console.error('Get courses failed:', error)
   }
