@@ -1,11 +1,11 @@
 <template>
-  <v-container class="main-content">
-    <v-row justify="center" align="center">
-      <v-col cols="12" xs="4" sm="6" md="8" lg="12" xl="12">
+  <v-container class="main-content" fluid>
+    <v-row justify="center" align="center" class="fill-height">
+      <v-col cols="12" xs="4" sm="6" md="8" lg="6" xl="4">
         <v-card class="login-card" elevation="1">
           <v-card-title class="login-title">Log In</v-card-title>
 
-          <v-form ref="form">
+          <v-form ref="form" @submit="submit">
             <v-card-text>
               <div class="input-label">Username</div>
               <v-text-field
@@ -30,7 +30,7 @@
             </v-card-text>
 
             <v-card-actions>
-              <v-btn class="login-btn" block size="large" height="50" @click="submit">
+              <v-btn class="login-btn" block size="large" height="50" type="submit" @click="submit">
                 Log In
               </v-btn>
             </v-card-actions>
@@ -79,12 +79,15 @@ async function submit() {
 
 <style scoped>
 .main-content {
-  width: 100%;
   height: 100%;
-  margin: 0;
+  padding: 0;
   display: flex;
-  justify-content: center;
   align-items: center;
+  background-color: transparent;
+}
+
+.fill-height {
+  height: 100%;
 }
 
 .login-card {

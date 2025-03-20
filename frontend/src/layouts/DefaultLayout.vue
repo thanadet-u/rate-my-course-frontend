@@ -88,7 +88,7 @@
     </v-dialog>
 
     <!-- Footer -->
-    <v-footer class="footer" app>
+    <v-footer class="footer" app absolut>
       <v-container>
         <div class="footer-content">
           <div>
@@ -173,6 +173,20 @@ async function logout() {
 
 
 <style scoped>
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  height: 100%;
+}
+
+v-app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
 .app-bar {
   background-color: black;
 }
@@ -211,10 +225,17 @@ async function logout() {
   color: white;
 }
 
+.main-content {
+  flex: 1 1 auto;
+  display: flex;
+  overflow: hidden;
+  background-color: transparent;
+}
+
 .footer {
   background-color: black;
   color: white;
-  padding: 16px 0;
+  flex-shrink: 0;
 }
 
 .footer-content {
@@ -260,6 +281,5 @@ async function logout() {
   padding: 6px 12px;
   min-width: 100px;
 }
-
 </style>
 

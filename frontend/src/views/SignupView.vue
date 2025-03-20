@@ -130,7 +130,7 @@ async function submit() {
   background-color: #F5F5F500;
   width: 100vw;
   height: 100%;
-  margin: 0;
+  margin: 0 auto;
   display: flex;
   justify-content: center;
   align-items: center;
