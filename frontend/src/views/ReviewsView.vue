@@ -3,13 +3,16 @@
     <v-row>
       <!-- Left Panel: Course Info -->
       <v-col cols="3">
-        <div class="text-h4 font-weight-bold">{{ averageRating }}/5</div>
-        <div class="text-h5 font-weight-bold">{{ curCourse.courseId }}</div>
-        <div class="text-subtitle-1">{{ curCourse.courseName}}</div>
-
+        <v-card class="info-card" elevation="2">
+          <v-card-text>
+            <div class="text-h1 font-weight-bold">{{ averageRating }}<span class="small-text">/5</span></div>
+            <div class="text-h3 font-weight-bold">{{ curCourse.courseName }}</div>
+            <div class="text-h5">{{ curCourse.courseCode }}</div>
+          </v-card-text>
+        </v-card>
         <!-- Bar Chart -->
         <v-sheet class="mt-4">
-          <apexchart type="bar" :options="chartOptions" :series="chartSeries"></apexchart>
+          !BAR GRAPH COMING SOON!
         </v-sheet>
       </v-col>
 
@@ -22,18 +25,90 @@
         </v-card>
 
         <!-- Review Button -->
-        <v-btn color="blue" class="mb-4" size="large" block>+ Review</v-btn>
+        <v-btn color="blue" class="mb-4" size="large" block @click="createReviewDialog = true">+ Review</v-btn>
+
+        <!-- Create Review Modal -->
+        <v-dialog v-model="createReviewDialog" max-width="500px">
+          <v-card class="edit-card" elevation="1">
+            <v-card-title class="edit-title">Add Review</v-card-title>
+
+            <v-form ref="form">
+              <v-card-text>
+                <div class="input-label">Comment</div>
+                <v-text-field
+                  v-model="comment"
+                  placeholder="Enter comment"
+                  variant="outlined"
+                  density="comfortable"
+                  class="input-field"
+                ></v-text-field>
+
+                <div class="input-label">Rating (1-5)</div>
+                <v-select
+                  v-model="rating"
+                  :items="[1, 2, 3, 4, 5]"
+                  placeholder="Select rating"
+                  variant="outlined"
+                  density="comfortable"
+                  class="input-field"
+                ></v-select>
+
+                <div class="input-label">Workload (1-5)</div>
+                <v-select
+                  v-model="workload"
+                  :items="[1, 2, 3, 4, 5]"
+                  placeholder="Select workload"
+                  variant="outlined"
+                  density="comfortable"
+                  class="input-field"
+                ></v-select>
+
+                <div class="input-label">Teaching Clarity (1-5)</div>
+                <v-select
+                  v-model="teachingClarity"
+                  :items="[1, 2, 3, 4, 5]"
+                  placeholder="Select teaching clarity"
+                  variant="outlined"
+                  density="comfortable"
+                  class="input-field"
+                ></v-select>
+
+                <div class="input-label">Content Complexity (1-5)</div>
+                <v-select
+                  v-model="contentComplexity"
+                  :items="[1, 2, 3, 4, 5]"
+                  placeholder="Select content complexity"
+                  variant="outlined"
+                  density="comfortable"
+                  class="input-field"
+                ></v-select>
+
+                <div class="input-label">Grade (Optional)</div>
+                <v-select
+                  v-model="grade"
+                  :items="['A', 'B', 'C', 'D', 'F', 'W']"
+                  placeholder="Select grade (optional)"
+                  variant="outlined"
+                  density="comfortable"
+                  class="input-field"
+                ></v-select>
+              </v-card-text>
+              <v-card-actions class="dialog-actions">
+                <v-btn variant="outlined" color="red" @click="createReviewDialog = false">Cancel</v-btn>
+                <v-btn class="save-btn"  variant="outlined" size="large" height="50" @click="submitReview">
+                  Submit Review
+                </v-btn>
+              </v-card-actions>
+            </v-form>
+          </v-card>
+        </v-dialog>
+
 
         <!-- Reviews List -->
-        <v-card
-          v-for="review in reviews"
-          :key="review.courseId"
-          class="mb-2"
-          elevation="1"
-        >
+        <v-card v-for="review in reviews" :key="review.courseId" class="mb-2" elevation="1">
           <v-card-text>
             <div class="font-weight-bold">
-              {{ review.user.displayName }} - {{ review.rating }}
+              {{ review.user.displayName }} | Rating: {{ review.rating }}
               <span v-if="review.grade">({{ review.grade }})</span>
             </div>
             <p>{{ review.comment }}</p>
@@ -41,24 +116,14 @@
               <v-btn class="vote-btn">+</v-btn>
               <v-btn class="vote-btn">-</v-btn>
               <div class="font-weight-bold">
-                {{ review.workload }} - {{ review.contentComplexity }} - {{review.teachingClarity}}
+                Workload: {{ review.workload }} | Content Complexity: {{ review.contentComplexity }} | Teaching Clarity:
+                {{ review.teachingClarity }}
               </div>
               <v-spacer></v-spacer>
               <span class="text-caption">{{ review.date }}</span>
-              <v-menu>
-                <template v-slot:activator="{ props }">
-                  <v-btn icon v-bind="props">
-                    <v-icon>mdi-dots-vertical</v-icon>
-                  </v-btn>
-                </template>
-                <v-list>
-                  <v-list-item>
-                    <v-btn variant="outlined" color="red" @click="deleteReview(review.reviewId)">
-                      Delete
-                    </v-btn>
-                  </v-list-item>
-                </v-list>
-              </v-menu>
+              <v-btn variant="outlined" color="red" @click="deleteReview(review.review_id)">
+                Delete
+              </v-btn>
             </v-row>
           </v-card-text>
         </v-card>
@@ -75,11 +140,12 @@
 </template>
 
 <script setup lang="ts">
-import {computed, onMounted, ref} from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import axios from '@/plugins/axios.ts'
 import { useRoute } from 'vue-router'
-import type {Course, Review} from '@/stores'
+import {type Course, type Review, useAuthStore} from '@/stores'
 
+const authStore = useAuthStore();
 const reviews = ref<Review[]>([])
 const curCourse = ref<Course>({
   courseId: 0,
@@ -89,9 +155,16 @@ const curCourse = ref<Course>({
   numReviews: 0,
   prerequisites: null,
   corequisites: null,
-  description: "-",
+  description: '-',
   difficulty: 0,
 })
+const createReviewDialog = ref(false);
+const comment = ref('');
+const rating = ref<number | null>(null);
+const workload = ref<number | null>(null);
+const teachingClarity = ref<number | null>(null);
+const contentComplexity = ref<number | null>(null);
+const grade = ref<string | null>(null);
 
 async function fetchReviews() {
   try {
@@ -106,7 +179,7 @@ async function fetchReviews() {
   }
 }
 
-async function fetchCourse(){
+async function fetchCourse() {
   try {
     const response = await axios.get('/api/courses/getCourse', {
       params: { courseId: useRoute().query.courseId },
@@ -117,21 +190,50 @@ async function fetchCourse(){
   } catch (error) {
     console.error('Get reviews failed:', error)
   }
-
 }
 
 // Delete review function
-const deleteReview = (index: number) => {
-  reviews.value.splice(index, 1)
+async function deleteReview(reviewId: number) {
+  if (reviewId === undefined) {
+    console.error('No reviewId was found.')
+    return;
+  }
+  console.log("reviewId: ", reviewId);
+  try {
+    await axios.post("/api/review/delete", {
+      reviewId: reviewId,
+    });
+    window.location.reload()
+  }
+  catch (error) {
+    console.error('delete reviews failed:', error)
+  }
 }
 
-// Bar chart data
-const chartOptions = ref({
-  chart: { type: 'bar' },
-  xaxis: { categories: ['Workload', 'Complexity', 'Teaching'] },
-})
+async function submitReview() {
+  try {
+    const response = await axios.post('/api/review/create', {
+      courseId: curCourse.value.courseId,
+      comment: comment.value,
+      rating: rating.value,
+      workload: workload.value,
+      teachingClarity: teachingClarity.value,
+      contentComplexity: contentComplexity.value,
+      grade: grade.value,
+      username: authStore.user.username,
+    });
 
-const chartSeries = ref([{ data: [2, 5, 8] }])
+    if (response.data.success) {
+      console.log('Review created successfully!');
+      createReviewDialog.value = false;
+      window.location.reload()
+    } else {
+      console.error('Review creation failed:', response.data.message);
+    }
+  } catch (error) {
+    console.error('Error creating review:', error);
+  }
+}
 
 // Computed property to calculate the average rating
 const averageRating = computed(() => {
@@ -141,12 +243,19 @@ const averageRating = computed(() => {
 })
 
 onMounted(() => {
-  fetchReviews();
-  fetchCourse();
-});
+  fetchReviews()
+  fetchCourse()
+})
 </script>
 
 <style scoped>
+.info-card {
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.small-text {
+  font-size: 0.5em;
+}
 .vote-btn {
   box-shadow: none;
   font-size: 12px;
@@ -154,7 +263,7 @@ onMounted(() => {
   margin-top: 16px;
 }
 .vote-btn:hover {
-  background-color: #333; /* Darker background color on hover */
-  color: #fff; /* Optional: Change text color to white for better contrast */
+  background-color: #333;
+  color: #fff;
 }
 </style>
