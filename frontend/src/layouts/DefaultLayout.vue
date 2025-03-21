@@ -9,7 +9,42 @@
         <!-- Search Section -->
         <div class="search-section">
           <v-btn class="courses-btn" variant="outlined">Courses</v-btn>
-          <v-text-field class="search-input" placeholder="Course name" variant="outlined" bg-color="white" density="compact" hide-details></v-text-field>
+          <div class="search-container text-pls">
+            <v-menu
+              class="text-pls"
+              v-model="showResults"
+              transition="scale-transition"
+              offset-y
+              open-on-focus
+              max-width="600"
+              v-bind:close-on-content-click="false"
+            >
+              <template #activator="{ props }">
+                <v-text-field
+                  v-model="searchQuery"
+                  class="search-input text-pls"
+                  placeholder="Course name"
+                  variant="outlined"
+                  bg-color="white"
+                  density="compact"
+                  hide-details
+                  v-bind="props"
+                  @input="debouncedSearch"
+                ></v-text-field>
+              </template>
+              <v-list v-if="searchResults.length > 0">
+                <v-list-item
+                  v-for="course in searchResults.slice(0, 4)"
+                  :key="course.courseId"
+                  class="search-result-item"
+                  @mousedown="selectCourse(course.courseId)"
+                >
+                  <v-list-item-title class="course-code">{{ course.courseCode }}</v-list-item-title>
+                  <v-list-item-subtitle class="course-name">{{ course.courseName }}</v-list-item-subtitle>
+                </v-list-item>
+              </v-list>
+            </v-menu>
+          </div>
         </div>
 
         <!-- Navigation Buttons -->
@@ -109,7 +144,7 @@
 
 <script setup lang="ts">
 import { ref } from "vue";
-import { useAuthStore } from "@/stores";
+import { useAuthStore, type Course } from "@/stores";
 import axios from "@/plugins/axios.ts";
 import router from "@/router";
 
@@ -133,6 +168,12 @@ const confirmPasswordRules = ref([
   (v: string) => !!v || "Confirm password is required",
   (v: string) => v === password.value || "Passwords must match",
 ]);
+
+// Search functionality
+const searchQuery = ref("");
+const searchResults = ref<Course[]>([]);
+const showResults = ref(false);
+let searchTimeout: number | null = null;
 
 const backendUrl = "/api/update";
 
@@ -168,23 +209,71 @@ async function logout() {
     console.error(error);
   }
 }
+
+/**
+ * Debounced search function to prevent excessive API calls
+ */
+function debouncedSearch() {
+  if (searchTimeout) {
+    clearTimeout(searchTimeout);
+  }
+
+  if (searchQuery.value.length < 2) {
+    searchResults.value = [];
+    return;
+  }
+
+  searchTimeout = setTimeout(() => {
+    fetchSearchResults();
+  }, 300) as unknown as number;
+}
+
+/**
+ * Fetch search results from the backend
+ */
+async function fetchSearchResults() {
+  if (!searchQuery.value.trim()) {
+    searchResults.value = [];
+    return;
+  }
+
+  try {
+    const response = await axios.get('/api/courses/search', {
+      params: { query: searchQuery.value }
+    });
+
+    searchResults.value = response.data;
+  } catch (error) {
+    console.error('Error fetching search results:', error);
+    searchResults.value = [];
+  }
+}
+
+/**
+ * Navigate to course reviews page when a course is selected
+ */
+function selectCourse(courseId: number) {
+  router.push({
+    path: '/reviewsPage',
+    query: { courseId: courseId }
+  });
+
+  // Clear search after selection
+  searchQuery.value = '';
+  searchResults.value = [];
+  showResults.value = false;
+}
 </script>
 
 
-
 <style scoped>
-html, body {
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  height: 100%;
-}
+
 
 v-app {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  overflow: hidden;
+  overflow: visible !important;
 }
 
 .app-bar {
@@ -198,6 +287,7 @@ v-app {
   align-items: center;
   justify-content: space-between;
   width: 100%;
+  overflow: visible;
 }
 
 .logo {
@@ -212,6 +302,8 @@ v-app {
   align-items: center;
   flex-grow: 1;
   margin: 0 16px;
+  position: relative;
+  overflow: visible;
 }
 
 .courses-btn, .nav-btn, .signup-btn {
@@ -228,7 +320,6 @@ v-app {
 .main-content {
   flex: 1 1 auto;
   display: flex;
-  overflow: hidden;
   background-color: transparent;
 }
 
@@ -281,5 +372,37 @@ v-app {
   padding: 6px 12px;
   min-width: 100px;
 }
-</style>
 
+.search-container {
+  position: relative;
+  flex-grow: 1;
+  overflow: visible;
+}
+
+.text-pls {
+  cursor: text !important;
+}
+
+.search-input {
+  width: 100%;
+}
+
+.search-result-item {
+  cursor: pointer;
+}
+
+
+.course-code {
+  font-weight: bold;
+  color: #333;
+}
+
+.course-name {
+  color: #666;
+  font-size: 0.9rem;
+}
+
+:deep(.v-text-field input) {
+  cursor: text !important;
+}
+</style>

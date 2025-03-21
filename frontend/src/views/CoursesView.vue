@@ -40,7 +40,7 @@
 
 <!--</style>-->
 <template>
-  <v-main class="bg-white">
+  <v-main>
     <v-container fluid>
       <v-row>
         <!-- Main Content Area -->

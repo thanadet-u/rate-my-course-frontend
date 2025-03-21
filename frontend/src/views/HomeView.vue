@@ -1,5 +1,5 @@
 <template>
-  <v-main class="bg-white">
+  <v-main>
     <v-container fluid>
       <!-- Major Buttons Grid -->
       <v-row>
