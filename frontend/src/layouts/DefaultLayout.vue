@@ -64,8 +64,7 @@
       </div>
     </v-app-bar>
 
-    <!-- Main Content -->
-    <v-main class="main-content">
+    <v-main>
       <slot />
     </v-main>
 

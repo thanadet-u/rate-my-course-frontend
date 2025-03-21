@@ -37,7 +37,6 @@
 
             <div class="login-links">
               <p>Don't have an account? <router-link to="/signup" class="link">Sign Up</router-link></p>
-              <p><router-link to="/forgot-password" class="link">Forgot Password?</router-link></p>
             </div>
           </v-form>
         </v-card>
