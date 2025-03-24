@@ -23,7 +23,7 @@
         <!-- Description Box -->
         <v-card class="mb-4" elevation="2">
           <v-card-title class="font-weight-bold">Description</v-card-title>
-          <v-card-text>Pre-requisite: {{ displayPrerequisites }} | Co-requisite {{ displayCorequisites }}</v-card-text>
+          <v-card-text>Pre-requisite: {{ displayPrerequisites }} | Co-requisite: {{ displayCorequisites }}</v-card-text>
           <v-card-text>{{ curCourse.description }}</v-card-text>
         </v-card>
 
@@ -257,7 +257,7 @@ async function submitReview() {
 const averageRating = computed(() => {
   if (reviews.value.length === 0) return 0
   const total = reviews.value.reduce((sum, review) => sum + review.rating, 0)
-  return total / reviews.value.length
+  return (total / reviews.value.length).toFixed(1);
 })
 
 // Compute average workload
