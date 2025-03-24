@@ -5,14 +5,16 @@
       <v-col cols="3">
         <v-card class="info-card" elevation="2">
           <v-card-text>
-            <div class="text-h1 font-weight-bold">{{ averageRating }}<span class="small-text">/5</span></div>
+            <div class="text-h1 font-weight-bold">
+              {{ averageRating }}<span class="small-text">/5</span>
+            </div>
             <div class="text-h3 font-weight-bold">{{ curCourse.courseName }}</div>
             <div class="text-h5">{{ curCourse.courseCode }}</div>
           </v-card-text>
         </v-card>
         <!-- Bar Chart -->
         <v-sheet class="mt-4">
-          !BAR GRAPH COMING SOON!
+          <BarChart :averageWorkload="averageWorkload" :averageClarity="averageClarity" :averageComplexity="averageComplexity" />
         </v-sheet>
       </v-col>
 
@@ -21,11 +23,14 @@
         <!-- Description Box -->
         <v-card class="mb-4" elevation="2">
           <v-card-title class="font-weight-bold">Description</v-card-title>
+          <v-card-text>Pre-requisite: {{ displayPrerequisites }} | Co-requisite {{ displayCorequisites }}</v-card-text>
           <v-card-text>{{ curCourse.description }}</v-card-text>
         </v-card>
 
         <!-- Review Button -->
-        <v-btn color="blue" class="mb-4" size="large" block @click="createReviewDialog = true">+ Review</v-btn>
+        <v-btn color="blue" class="mb-4" size="large" block @click="createReviewDialog = true"
+          >+ Review
+        </v-btn>
 
         <!-- Create Review Modal -->
         <v-dialog v-model="createReviewDialog" max-width="500px">
@@ -94,15 +99,22 @@
                 ></v-select>
               </v-card-text>
               <v-card-actions class="dialog-actions">
-                <v-btn variant="outlined" color="red" @click="createReviewDialog = false">Cancel</v-btn>
-                <v-btn class="save-btn"  variant="outlined" size="large" height="50" @click="submitReview">
+                <v-btn variant="outlined" color="red" @click="createReviewDialog = false"
+                  >Cancel
+                </v-btn>
+                <v-btn
+                  class="save-btn"
+                  variant="outlined"
+                  size="large"
+                  height="50"
+                  @click="submitReview"
+                >
                   Submit Review
                 </v-btn>
               </v-card-actions>
             </v-form>
           </v-card>
         </v-dialog>
-
 
         <!-- Reviews List -->
         <v-card v-for="review in reviews" :key="review.courseId" class="mb-2" elevation="1">
@@ -116,7 +128,8 @@
               <v-btn class="vote-btn">+</v-btn>
               <v-btn class="vote-btn">-</v-btn>
               <div class="font-weight-bold">
-                Workload: {{ review.workload }} | Content Complexity: {{ review.contentComplexity }} | Teaching Clarity:
+                Workload: {{ review.workload }} | Content Complexity: {{ review.contentComplexity }}
+                | Teaching Clarity:
                 {{ review.teachingClarity }}
               </div>
               <v-spacer></v-spacer>
@@ -143,9 +156,11 @@
 import { computed, onMounted, ref } from 'vue'
 import axios from '@/plugins/axios.ts'
 import { useRoute } from 'vue-router'
-import {type Course, type Review, useAuthStore} from '@/stores'
+import { type Course, type Review, useAuthStore } from '@/stores'
+import BarChart from '@/components/BarChart.vue'
 
-const authStore = useAuthStore();
+
+const authStore = useAuthStore()
 const reviews = ref<Review[]>([])
 const curCourse = ref<Course>({
   courseId: 0,
@@ -158,13 +173,17 @@ const curCourse = ref<Course>({
   description: '-',
   difficulty: 0,
 })
-const createReviewDialog = ref(false);
-const comment = ref('');
-const rating = ref<number | null>(null);
-const workload = ref<number | null>(null);
-const teachingClarity = ref<number | null>(null);
-const contentComplexity = ref<number | null>(null);
-const grade = ref<string | null>(null);
+
+const displayPrerequisites = computed(() => curCourse.value.prerequisites ?? '-')
+const displayCorequisites = computed(() => curCourse.value.corequisites ?? '-')
+
+const createReviewDialog = ref(false)
+const comment = ref('')
+const rating = ref<number | null>(null)
+const workload = ref<number | null>(null)
+const teachingClarity = ref<number | null>(null)
+const contentComplexity = ref<number | null>(null)
+const grade = ref<string | null>(null)
 
 async function fetchReviews() {
   try {
@@ -196,16 +215,15 @@ async function fetchCourse() {
 async function deleteReview(reviewId: number) {
   if (reviewId === undefined) {
     console.error('No reviewId was found.')
-    return;
+    return
   }
-  console.log("reviewId: ", reviewId);
+  console.log('reviewId: ', reviewId)
   try {
-    await axios.post("/api/review/delete", {
+    await axios.post('/api/review/delete', {
       reviewId: reviewId,
-    });
+    })
     window.location.reload()
-  }
-  catch (error) {
+  } catch (error) {
     console.error('delete reviews failed:', error)
   }
 }
@@ -221,17 +239,17 @@ async function submitReview() {
       contentComplexity: contentComplexity.value,
       grade: grade.value,
       username: authStore.user.username,
-    });
+    })
 
     if (response.data.success) {
-      console.log('Review created successfully!');
-      createReviewDialog.value = false;
+      console.log('Review created successfully!')
+      createReviewDialog.value = false
       window.location.reload()
     } else {
-      console.error('Review creation failed:', response.data.message);
+      console.error('Review creation failed:', response.data.message)
     }
   } catch (error) {
-    console.error('Error creating review:', error);
+    console.error('Error creating review:', error)
   }
 }
 
@@ -239,6 +257,27 @@ async function submitReview() {
 const averageRating = computed(() => {
   if (reviews.value.length === 0) return 0
   const total = reviews.value.reduce((sum, review) => sum + review.rating, 0)
+  return total / reviews.value.length
+})
+
+// Compute average workload
+const averageWorkload = computed(() => {
+  if (reviews.value.length === 0) return 0
+  const total = reviews.value.reduce((sum, review) => sum + review.workload, 0)
+  return total / reviews.value.length
+})
+
+// Compute average teaching clarity
+const averageClarity = computed(() => {
+  if (reviews.value.length === 0) return 0
+  const total = reviews.value.reduce((sum, review) => sum + review.teachingClarity, 0)
+  return total / reviews.value.length
+})
+
+// Compute average content complexity
+const averageComplexity = computed(() => {
+  if (reviews.value.length === 0) return 0
+  const total = reviews.value.reduce((sum, review) => sum + review.contentComplexity, 0)
   return total / reviews.value.length
 })
 
@@ -253,15 +292,18 @@ onMounted(() => {
   padding: 16px;
   margin-bottom: 16px;
 }
+
 .small-text {
   font-size: 0.5em;
 }
+
 .vote-btn {
   box-shadow: none;
   font-size: 12px;
   padding: 4px 8px;
   margin-top: 16px;
 }
+
 .vote-btn:hover {
   background-color: #333;
   color: #fff;
