@@ -60,7 +60,7 @@
                   <div
                     class="rating-box bg-light-green-accent-3 d-flex align-center justify-center"
                   >
-                    <span class="text-h3 font-weight-bold">{{ course.numReviews === 0 ? 0 : course.totalRatings / course.numReviews }}</span>
+                    <span class="text-h3 font-weight-bold">{{ course.numReviews === 0 ? 0 : (course.totalRatings / course.numReviews).toFixed(1) }}</span>
                   </div>
                   <div class="text-caption text-center mt-1">{{ course.numReviews }} ratings</div>
                 </div>
