@@ -15,7 +15,7 @@ import {
   CategoryScale,
   LinearScale,
 } from 'chart.js'
-import { computed, defineProps } from 'vue'
+import { computed } from 'vue'
 
 // Register the necessary components with ChartJS
 ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale)

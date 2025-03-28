@@ -294,6 +294,7 @@ v-app {
   font-size: 1.5rem;
   text-decoration: none;
   color: #4169E1;
+  margin-left: 5px;
 }
 
 .search-section {

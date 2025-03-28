@@ -5,6 +5,7 @@ interface User {
   username: string | null;
   displayName: string | null;
   role: string;
+  userId: number | null;
 }
 
 export interface Major {
@@ -41,9 +42,10 @@ export interface Review {
 
 }
 
+
 export const useAuthStore = defineStore('auth', () => {
   const isLoggedIn = ref(false);
-  const user = ref<User>({ username: null, displayName: null, role: '' });
+  const user = ref<User>({ username: null, displayName: null, role: '', userId: null });
 
   function setLoggedInUser(payload: User) {
     isLoggedIn.value = true;
@@ -52,7 +54,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   function clearUser() {
     isLoggedIn.value = false;
-    user.value = { username: null, displayName: null, role: '' };
+    user.value = { username: null, displayName: null, role: '', userId: null };
   }
 
   return { isLoggedIn, user, setLoggedInUser, clearUser };
