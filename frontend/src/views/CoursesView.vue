@@ -87,8 +87,21 @@
                 <div>
                   <div class="text-h5 font-weight-bold">{{ course.courseCode }} {{ course.courseName }}</div>
                 </div>
+
+                <v-btn
+                  v-if="isAdmin"
+                  icon
+                  class="ml-auto"
+                  color="green"
+                @click="(event) => openEditCourseDialog(course, event)"
+                >
+                <v-icon color="white">mdi-pencil</v-icon> <!-- Set the icon color to white -->
+                </v-btn>
+
+
               </v-card-text>
             </v-card>
+
           </div>
         </v-col>
 
@@ -145,6 +158,47 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
+
+    <v-dialog v-model="editDialog" max-width="500px">
+      <v-card>
+        <v-card-title>
+          <span class="headline">Edit Course</span>
+        </v-card-title>
+        <v-card-text>
+          <v-text-field
+            v-model="editCourse.courseCode"
+            label="Course Code"
+            required
+          ></v-text-field>
+
+          <v-text-field
+            v-model="editCourse.courseName"
+            label="Course Name"
+            required
+          ></v-text-field>
+
+          <v-text-field
+            v-model="editCourse.description"
+            label="Course Description"
+          ></v-text-field>
+
+          <v-text-field
+            v-model="editCourse.prerequisites"
+            label="Pre-requisites (Optional)"
+          ></v-text-field>
+
+          <v-text-field
+            v-model="editCourse.corequisites"
+            label="Co-requisites (Optional)"
+          ></v-text-field>
+        </v-card-text>
+        <v-card-actions>
+          <v-btn text @click="closeEditDialog">Cancel</v-btn>
+          <v-btn color="primary" @click="submitEdit">Save Changes</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
 
 
   </v-main>
@@ -241,6 +295,66 @@ async function submit() {
 }
 
 
+const editDialog = ref(false);
+const editCourse = ref({
+  courseId: 0,
+  majorId: majorId.value,
+  courseCode: '',
+  courseName: '',
+  description: '',
+  prerequisites: '',
+  corequisites: ''
+});
+
+function openEditCourseDialog(course: Course) {
+  event.stopPropagation();
+
+  editCourse.value = {
+    courseId: course.courseId,
+    majorId: majorId.value,
+    courseCode: course.courseCode || '',
+    courseName: course.courseName ||'',
+    description: course.description || '',
+    prerequisites: course.prerequisites || '',
+    corequisites: course.corequisites || ''
+  };
+  editDialog.value = true;
+}
+
+function closeEditDialog() {
+  editDialog.value = false;
+}
+
+async function submitEdit() {
+  try {
+    if (!editCourse.value.courseCode || !editCourse.value.courseName) {
+      console.error('Course Code and Course Name are required.');
+      return;
+    }
+
+    const response = await axios.post('/api/courses/editCourse', {
+      courseId: editCourse.value.courseId,
+      majorId: editCourse.value.majorId,
+      courseCode: editCourse.value.courseCode,
+      courseName: editCourse.value.courseName,
+      description: editCourse.value.description,
+      prerequisites: editCourse.value.prerequisites || '',
+      corequisites: editCourse.value.corequisites || ''
+    });
+
+    if (response.data.success) {
+      console.log('Course has been edited successfully!');
+      closeEditDialog();
+      fetchCourses();
+    } else {
+      console.error('Edit failed:', response.data.message);
+    }
+  } catch (error) {
+    console.error('Error Editing Course:', error);
+  }
+}
+
+
 onMounted(() => { fetchCourses() });
 </script>
 
@@ -286,5 +400,7 @@ onMounted(() => { fetchCourses() });
 .add-course-btn:hover {
   transform: scale(1.05);
 }
+
+
 
 </style>
