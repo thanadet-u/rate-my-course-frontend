@@ -42,6 +42,24 @@
 <template>
   <v-main>
     <v-container fluid>
+
+      <v-row>
+        <!-- Add Course Button (Visible only for Admins) -->
+        <v-col
+          v-if="isAdmin"
+          cols="12" sm="6" md="3"
+          class="d-flex justify-center"
+        >
+          <v-btn
+            class="add-course-btn"
+            @click="openAddCourseDialog"
+          >
+            + Add Course
+          </v-btn>
+        </v-col>
+      </v-row>
+
+
       <v-row>
         <!-- Main Content Area -->
         <v-col cols="12" md="9">
@@ -82,17 +100,93 @@
         </v-col>
       </v-row>
     </v-container>
+
+    <v-dialog v-model="dialog" max-width="500px">
+      <v-card>
+        <v-card-title>
+          <span class="headline">Add New Course</span>
+        </v-card-title>
+        <v-card-text>
+          <!-- Course Code Field -->
+          <v-text-field
+            v-model="newCourse.courseCode"
+            label="Course Code"
+            required
+          ></v-text-field>
+
+          <!-- Course Name Field -->
+          <v-text-field
+            v-model="newCourse.courseName"
+            label="Course Name"
+            required
+          ></v-text-field>
+
+          <!-- Course Description Field -->
+          <v-text-field
+            v-model="newCourse.description"
+            label="Course Description"
+          ></v-text-field>
+
+          <!-- Pre-requisites Field -->
+          <v-text-field
+            v-model="newCourse.prerequisites"
+            label="Pre-requisites (Optional)"
+          ></v-text-field>
+
+          <!-- Co-requisites Field -->
+          <v-text-field
+            v-model="newCourse.corequisites"
+            label="Co-requisites (Optional)"
+          ></v-text-field>
+        </v-card-text>
+        <v-card-actions>
+          <v-btn text @click="closeDialog">Cancel</v-btn>
+          <v-btn color="primary" @click="submit">Add Course</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
+
   </v-main>
 </template>
 
 <script setup lang="ts">
 import {type Course} from '@/stores'
-import {onMounted, ref} from 'vue'
+import {onMounted, ref, computed} from 'vue'
 import {useRoute} from "vue-router";
+import { useAuthStore } from '@/stores'
 import axios from '@/plugins/axios.ts'
 import router from "@/router";
 
+
 const courses = ref<Course[]>([])
+
+
+const route = useRoute();
+
+// Extracting majorId from query
+const majorId = ref<number>(parseInt(route.query.majorId as string));
+
+const newCourse = ref({
+  majorId: majorId.value,
+  courseCode: '',
+  courseName: '',
+  description: '',
+  prerequisites: '',
+  corequisites: ''
+})
+const dialog = ref(false)
+
+const authStore = useAuthStore()
+
+const isAdmin = computed(() => authStore.user.role === 'ADMIN')
+
+function openAddCourseDialog() {
+  dialog.value = true
+}
+function closeDialog() {
+  dialog.value = false
+}
 
 
 async function fetchCourses() {
@@ -113,6 +207,39 @@ async function toReviews(courseId: number) {
     console.error('Get courses failed:', error);
   }
 }
+
+
+const backendUrl = '/api/courses/add'
+
+async function submit() {
+  try {
+
+    if (!newCourse.value.courseCode || !newCourse.value.courseName) {
+      console.error('Course Code and Course Name are required.')
+      return
+    }
+
+    const response = await axios.post(backendUrl, {
+      majorId: majorId.value,
+      courseCode: newCourse.value.courseCode,
+      courseName: newCourse.value.courseName,
+      description: newCourse.value.description,
+      prerequisites: newCourse.value.prerequisites ||'',
+      corequisites: newCourse.value.corequisites ||''
+    })
+
+    if (response.data.success) {
+      console.log('A Course has been added successfully!')
+      closeDialog()
+      fetchCourses()
+    } else {
+      console.error('Adding failed:', response.data.message)
+    }
+  } catch (error) {
+    console.error('Error Adding Course:', error)
+  }
+}
+
 
 onMounted(() => { fetchCourses() });
 </script>
@@ -139,4 +266,25 @@ onMounted(() => { fetchCourses() });
     width: 60px;
   }
 }
+
+.add-course-btn {
+  background-color: green !important;
+  color: white !important;
+  font-size: 1.2rem;
+  height: 50px;
+  width: 220px;
+  border-radius: 8px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 8px 12px;
+  text-transform: uppercase;
+  font-weight: bold;
+  transition: transform 0.3s ease;
+}
+
+.add-course-btn:hover {
+  transform: scale(1.05);
+}
+
 </style>
