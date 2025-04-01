@@ -93,9 +93,19 @@
                   icon
                   class="ml-auto"
                   color="green"
-                @click="(event) => openEditCourseDialog(course, event)"
+                  @click.stop="openEditCourseDialog(course)"
                 >
-                <v-icon color="white">mdi-pencil</v-icon> <!-- Set the icon color to white -->
+                  <v-icon color="white">mdi-pencil</v-icon>
+                </v-btn>
+
+                <v-btn
+                  v-if="isAdmin"
+                  class="mx-1"
+                  color="red"
+                  icon
+                  @click.stop="openDeleteDialog(course)"
+                >
+                  <v-icon color="white">mdi-delete</v-icon> <!-- White icon with red background -->
                 </v-btn>
 
 
@@ -199,6 +209,20 @@
       </v-card>
     </v-dialog>
 
+    <v-dialog v-model="deleteDialog" max-width="500px">
+      <v-card>
+        <v-card-title>
+          <span class="headline">Delete Course</span>
+        </v-card-title>
+        <v-card-text>
+          Are you sure you want to delete {{ courseToDelete?.courseName }}?
+        </v-card-text>
+        <v-card-actions>
+          <v-btn text @click="closeDeleteDialog">Cancel</v-btn>
+          <v-btn color="red" @click="deleteCourse">Delete</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
 
 
   </v-main>
@@ -307,7 +331,6 @@ const editCourse = ref({
 });
 
 function openEditCourseDialog(course: Course) {
-  event.stopPropagation();
 
   editCourse.value = {
     courseId: course.courseId,
@@ -351,6 +374,42 @@ async function submitEdit() {
     }
   } catch (error) {
     console.error('Error Editing Course:', error);
+  }
+}
+
+const deleteDialog = ref(false);
+const courseToDelete = ref<Course | null>(null);
+
+function openDeleteDialog(course: Course) {
+  courseToDelete.value = course;
+  deleteDialog.value = true;
+}
+
+function closeDeleteDialog() {
+  deleteDialog.value = false;
+  courseToDelete.value = null;
+}
+
+async function deleteCourse() {
+
+  if (!courseToDelete.value) return;
+
+  try {
+    const response = await axios.post('/api/courses/delete', {
+      courseId: courseToDelete.value.courseId
+    });
+
+    if (response.data.success) {
+      console.log('Course successfully deleted');
+      fetchCourses();
+    } else {
+      console.error('Delete failed:', response.data.message);
+    }
+
+    closeDeleteDialog();
+  } catch (error) {
+    console.error('Error deleting course:', error);
+    closeDeleteDialog();
   }
 }
 
