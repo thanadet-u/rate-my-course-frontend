@@ -93,7 +93,7 @@
                   icon
                   class="ml-auto"
                   color="green"
-                  @click.stop="openEditCourseDialog(course)"
+                @click="() => openEditCourseDialog(course)"
                 >
                   <v-icon color="white">mdi-pencil</v-icon>
                 </v-btn>
@@ -215,7 +215,7 @@
           <span class="headline">Delete Course</span>
         </v-card-title>
         <v-card-text>
-          Are you sure you want to delete {{ courseToDelete?.courseName }}?
+          <p>Are you sure you want to delete the course: <strong>{{ courseToDelete?.courseName }}</strong>?</p>
         </v-card-text>
         <v-card-actions>
           <v-btn text @click="closeDeleteDialog">Cancel</v-btn>
