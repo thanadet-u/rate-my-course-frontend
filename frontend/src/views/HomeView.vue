@@ -147,7 +147,7 @@ async function submit() {
     if (response.data.success) {
       console.log("A Major has been added successfully!");
       closeDialog();
-      fetchMajors();
+      await fetchMajors();
     } else {
       console.error("Adding failed:", response.data.message);
     }
@@ -210,7 +210,7 @@ onMounted(() => { fetchMajors() })
   white-space: normal;
   overflow: hidden;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   width: fit-content;
 }
@@ -235,7 +235,7 @@ onMounted(() => { fetchMajors() })
 }
 
 .extra-bold {
-  text-shadow: 0px 1px, 1px 0px, 1px 1px;
+  text-shadow: 0 1px, 1px 0, 1px 1px;
 }
 
 .add-major-btn {

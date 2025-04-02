@@ -5,10 +5,10 @@
       <div class="nav-container" style="height: 64px;">
         <!-- Logo -->
         <router-link to="/" class="logo">RMC</router-link>
+        <router-link to="/allCourses" class="courses-btn">Courses</router-link>
 
         <!-- Search Section -->
         <div class="search-section">
-          <v-btn class="courses-btn" variant="outlined">Courses</v-btn>
           <div class="search-container text-pls">
             <v-menu
               class="text-pls"
@@ -310,17 +310,14 @@ v-app {
   text-transform: uppercase;
   border-radius: 50px;
   margin: 0 8px;
+  color: white;
+  border: 1px solid white;
+  padding: 4px 10px;
 }
 
 .signup-btn {
   background-color: #4169E1;
   color: white;
-}
-
-.main-content {
-  flex: 1 1 auto;
-  display: flex;
-  background-color: transparent;
 }
 
 .footer {

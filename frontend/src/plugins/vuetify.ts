@@ -1,4 +1,4 @@
 import 'vuetify/styles'
-import { createVuetify } from 'vuetify'
+// import { createVuetify } from 'vuetify'
 
-export default createVuetify()
+// export default createVuetify()
