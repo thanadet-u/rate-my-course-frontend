@@ -5,7 +5,7 @@ interface User {
   username: string | null;
   displayName: string | null;
   role: string;
-  userId: number | null;
+  userId: number | 0;
 }
 
 export interface Major {
@@ -37,12 +37,19 @@ export interface Review {
   contentComplexity: number;
   grade: string;
   date: string;
+  vote: Votes;
 }
 
+export interface Votes {
+  reviewId: number;
+  totalLikes: number | 0;
+  totalDislikes: number | 0;
+  userVote: string | null;
+}
 
 export const useAuthStore = defineStore('auth', () => {
   const isLoggedIn = ref(false);
-  const user = ref<User>({ username: null, displayName: null, role: '', userId: null });
+  const user = ref<User>({ username: null, displayName: null, role: '', userId: 0 });
 
   function setLoggedInUser(payload: User) {
     isLoggedIn.value = true;
@@ -51,7 +58,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   function clearUser() {
     isLoggedIn.value = false;
-    user.value = { username: null, displayName: null, role: '', userId: null };
+    user.value = { username: null, displayName: null, role: '', userId: 0 };
   }
 
   return { isLoggedIn, user, setLoggedInUser, clearUser };

@@ -14,7 +14,11 @@
         </v-card>
         <!-- Bar Chart -->
         <v-sheet class="mt-4">
-          <BarChart :averageWorkload="averageWorkload" :averageClarity="averageClarity" :averageComplexity="averageComplexity" />
+          <BarChart
+            :averageWorkload="averageWorkload"
+            :averageClarity="averageClarity"
+            :averageComplexity="averageComplexity"
+          />
         </v-sheet>
       </v-col>
 
@@ -23,7 +27,10 @@
         <!-- Description Box -->
         <v-card class="mb-4" elevation="2">
           <v-card-title class="font-weight-bold">Description</v-card-title>
-          <v-card-text>Pre-requisite: {{ displayPrerequisites }} | Co-requisite: {{ displayCorequisites }}</v-card-text>
+          <v-card-text
+            >Pre-requisite: {{ displayPrerequisites }} | Co-requisite:
+            {{ displayCorequisites }}</v-card-text
+          >
           <v-card-text>{{ curCourse.description }}</v-card-text>
         </v-card>
 
@@ -128,10 +135,26 @@
             </div>
             <p class="comment">{{ review.comment }}</p>
             <v-row class="review-footer" align="center">
-              {{ review.likes }}
-              <v-btn class="vote-btn" icon="mdi-thumb-up-outline" @click= "likeComment(review.review_id)"></v-btn>
-              {{ review.dislikes }}
-              <v-btn class="vote-btn" icon="mdi-thumb-down-outline" @click= "dislikeComment(review.review_id)"></v-btn>
+              {{ review.vote?.totalLikes }}
+              <v-btn
+                class="vote-btn"
+                density="comfortable"
+                icon=""
+                @click="likeComment(review.reviewId, review.vote.userVote)"
+              >
+                <v-icon v-if="review.vote?.userVote === 'LIKE'">mdi-thumb-up</v-icon>
+                <v-icon v-else>mdi-thumb-up-outline</v-icon>
+              </v-btn>
+              {{ review.vote?.totalDislikes }}
+              <v-btn
+                class="vote-btn"
+                density="comfortable"
+                icon=""
+                @click="dislikeComment(review.reviewId, review.vote.userVote)"
+              >
+                <v-icon v-if="review.vote?.userVote === 'DISLIKE'">mdi-thumb-down</v-icon>
+                <v-icon v-else>mdi-thumb-down-outline</v-icon>
+              </v-btn>
               <div class="font-weight-bold">
                 Workload: {{ review.workload }} | Content Complexity: {{ review.contentComplexity }}
                 | Teaching Clarity:
@@ -141,11 +164,11 @@
               <span class="text-caption">{{ review.date }}</span>
               <v-btn
                 v-if="review.user.username === authStore.user.username"
-                variant="outlined"
+                variant="text"
                 color="red"
+                icon="mdi-delete"
                 @click="deleteReview(review.reviewId)"
               >
-                Delete
               </v-btn>
             </v-row>
           </v-card-text>
@@ -168,8 +191,7 @@ import axios from '@/plugins/axios.ts'
 import { useRoute } from 'vue-router'
 import { type Course, type Review, useAuthStore } from '@/stores'
 import BarChart from '@/components/BarChart.vue'
-import router from "@/router";
-
+import router from '@/router'
 
 const authStore = useAuthStore()
 const reviews = ref<Review[]>([])
@@ -201,8 +223,12 @@ async function fetchReviews() {
     const response = await axios.get('/api/review', {
       params: { courseId: useRoute().query.courseId },
     })
-
     reviews.value = response.data
+
+    for (const review of reviews.value) {
+      review.vote = await fetchVote(review.reviewId)
+      console.log(review.vote)
+    }
     console.log(reviews)
   } catch (error) {
     console.error('Get reviews failed:', error)
@@ -216,9 +242,21 @@ async function fetchCourse() {
     })
 
     curCourse.value = response.data
-    console.log(reviews)
   } catch (error) {
     console.error('Get reviews failed:', error)
+  }
+}
+
+async function fetchVote(reviewId: number) {
+  try {
+    console.log(authStore.user.userId)
+    const response = await axios.get('/api/vote', {
+      params: { userId: authStore.user.userId, reviewId: reviewId },
+    })
+
+    return response.data
+  } catch (error) {
+    console.error('Get votes failed:', error)
   }
 }
 
@@ -252,8 +290,8 @@ function handleCreateReview() {
 
 async function submitReview() {
   if (!authStore.isLoggedIn) {
-    await router.push({ name: 'login' });
-    return;
+    await router.push({ name: 'login' })
+    return
   }
   try {
     const response = await axios.post('/api/review/create', {
@@ -279,44 +317,119 @@ async function submitReview() {
   }
 }
 
-async function likeComment(reviewId: number) {
-  try{
-    const response = await axios.post('/api/review/likes', {
-      reviewId: reviewId,
-    })
-    if (response.data.success) {
-      console.log('Review liked successfully!')
-      window.location.reload()
-    } else {
-      console.error('Review like failed:', response.data.message)
+async function likeComment(reviewId: number, userVote: string | null) {
+  if (!authStore.isLoggedIn) {
+    await router.push({ name: 'login' })
+    return
+  }
+
+  // Find the review
+  const review = reviews.value.find((r) => r.reviewId === reviewId)
+  if (!review) return
+
+  if (userVote === 'LIKE') {
+    // Remove like
+    try {
+      await axios.post('/api/vote/delete', {
+        userId: authStore.user.userId,
+        reviewId: reviewId,
+      })
+
+      // Update local state
+      review.vote.totalLikes -= 1
+      review.vote.userVote = null // Reset user vote
+    } catch (error) {
+      console.error('Error unliking review:', error)
     }
-  } catch (error) {
-    console.error('Error liking review:', error)
+  } else {
+    // Add like
+    try {
+      const response = await axios.post('/api/vote', {
+        userId: authStore.user.userId,
+        reviewId: reviewId,
+        voteType: 'LIKE',
+      })
+
+      if (response.data.success) {
+        // Update local state
+        if (review.vote.userVote === 'LIKE') {
+          review.vote.totalLikes -= 1
+          review.vote.userVote = null
+        } else {
+          if (review.vote.userVote === 'DISLIKE') {
+            review.vote.totalDislikes -= 1
+          }
+          review.vote.totalLikes += 1
+          review.vote.userVote = 'LIKE'
+        }
+      } else {
+        console.log(response.data.message)
+      }
+    } catch (error) {
+      console.error('Error liking review:', error)
+    }
   }
 }
 
-async function dislikeComment(reviewId: number) {
-  try{
-    const response = await axios.post('/api/review/dislikes', {
-      reviewId: reviewId,
-    })
-    if (response.data.success) {
-      console.log('Review disliked successfully!')
-      window.location.reload()
-    } else {
-      console.error('Review dislike failed:', response.data.message)
-    }
-  } catch (error) {
-    console.error('Error disliking review:', error)
+async function dislikeComment(reviewId: number, userVote: string | null) {
+  if (!authStore.isLoggedIn) {
+    await router.push({ name: 'login' })
+    return
   }
 
+  // Find the review
+  const review = reviews.value.find((r) => r.reviewId === reviewId)
+  if (!review) return
+
+  if (userVote === 'DISLIKE') {
+    // Remove dislike
+    try {
+      await axios.post('/api/vote/delete', {
+        userId: authStore.user.userId,
+        reviewId: reviewId,
+      })
+
+      // Update local state
+      review.vote.totalDislikes -= 1
+      review.vote.userVote = null // Reset user vote
+    } catch (error) {
+      console.error('Error removing dislike:', error)
+    }
+  } else {
+    // Add dislike
+    try {
+      const response = await axios.post('/api/vote', {
+        userId: authStore.user.userId,
+        reviewId: reviewId,
+        voteType: 'DISLIKE',
+      })
+
+      if (response.data.success) {
+        // Update local state
+        if (review.vote.userVote === 'DISLIKE') {
+          review.vote.totalDislikes -= 1
+          review.vote.userVote = null
+        } else {
+          if (review.vote.userVote === 'LIKE') {
+            review.vote.totalLikes -= 1
+          }
+          review.vote.totalDislikes += 1
+          review.vote.userVote = 'DISLIKE'
+        }
+      } else {
+        console.log(response.data.message)
+      }
+    } catch (error) {
+      console.error('Error disliking review:', error)
+    }
+  }
 }
 
 // Computed property to calculate the average rating
 const averageRating = computed(() => {
   if (reviews.value.length === 0) return 0
   const total = reviews.value.reduce((sum, review) => sum + review.rating, 0)
-  return (total / reviews.value.length).toFixed(1);
+  return (total / reviews.value.length).toFixed(1)
 })
 
 // Compute average workload
@@ -359,7 +472,8 @@ onMounted(() => {
 .vote-btn {
   box-shadow: none;
   font-size: 12px;
-  padding: 4px 8px;
+  margin-left: 5px;
+  margin-right: 5px;
 }
 
 .vote-btn:hover {
@@ -373,6 +487,7 @@ onMounted(() => {
 }
 
 .review-footer {
+  padding-left: 14px;
   padding-right: 14px;
 }
 

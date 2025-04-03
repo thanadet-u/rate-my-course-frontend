@@ -33,7 +33,7 @@ const barChartData = computed(() => ({
   datasets: [
     {
       label: 'Difficulty statistic',
-      backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56'],
+      backgroundColor: ['#502b80', '#0035AD', '#FFC726'],
       data: [
         props.averageWorkload ?? 0,
         props.averageComplexity ?? 0,

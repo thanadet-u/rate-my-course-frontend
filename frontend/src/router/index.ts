@@ -68,7 +68,7 @@ router.beforeEach(async (to, from, next) => {
         username: response.data.username,
         displayName: response.data.displayName,
         role: response.data.role,
-        userId: response.data.id,
+        userId: response.data.userId,
       });
     } else {
       authStore.clearUser();
