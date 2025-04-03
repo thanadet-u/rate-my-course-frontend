@@ -28,14 +28,19 @@
         </v-card>
 
         <!-- Review Button -->
-        <v-btn color="blue" class="mb-4" size="large" block @click="createReviewDialog = true"
-          >+ Review
+        <v-btn color="#4169E1" class="mb-4" size="large" block @click="handleCreateReview">
+          + Review
         </v-btn>
 
         <!-- Create Review Modal -->
         <v-dialog v-model="createReviewDialog" max-width="500px">
           <v-card class="edit-card" elevation="1">
-            <v-card-title class="edit-title">Add Review</v-card-title>
+            <v-card-title class="edit-title d-flex justify-space-between">
+              Add Review
+              <v-btn variant="text" color="black" @click="createReviewDialog = false">
+                <v-icon left>mdi-close</v-icon>
+              </v-btn>
+            </v-card-title>
 
             <v-form ref="form">
               <v-card-text>
@@ -99,14 +104,12 @@
                 ></v-select>
               </v-card-text>
               <v-card-actions class="dialog-actions">
-                <v-btn variant="outlined" color="red" @click="createReviewDialog = false"
-                  >Cancel
-                </v-btn>
                 <v-btn
                   class="save-btn"
                   variant="outlined"
                   size="large"
                   height="50"
+                  color="#4169E1"
                   @click="submitReview"
                 >
                   Submit Review
@@ -140,7 +143,7 @@
                 v-if="review.user.username === authStore.user.username"
                 variant="outlined"
                 color="red"
-                @click="deleteReview(review.review_id)"
+                @click="deleteReview(review.reviewId)"
               >
                 Delete
               </v-btn>
@@ -165,6 +168,7 @@ import axios from '@/plugins/axios.ts'
 import { useRoute } from 'vue-router'
 import { type Course, type Review, useAuthStore } from '@/stores'
 import BarChart from '@/components/BarChart.vue'
+import router from "@/router";
 
 
 const authStore = useAuthStore()
@@ -221,6 +225,7 @@ async function fetchCourse() {
 // Delete review function
 async function deleteReview(reviewId: number) {
   const username = authStore.user.username
+  console.log(reviewId)
   if (reviewId === undefined) {
     console.error('No reviewId was found.')
     return
@@ -237,7 +242,19 @@ async function deleteReview(reviewId: number) {
   }
 }
 
+function handleCreateReview() {
+  if (!authStore.isLoggedIn) {
+    router.push({ name: 'login' })
+  } else {
+    createReviewDialog.value = true
+  }
+}
+
 async function submitReview() {
+  if (!authStore.isLoggedIn) {
+    await router.push({ name: 'login' });
+    return;
+  }
   try {
     const response = await axios.post('/api/review/create', {
       courseId: curCourse.value.courseId,
@@ -349,5 +366,9 @@ onMounted(() => {
 .vote-btn:hover {
   background-color: #333;
   color: #fff;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: center;
 }
 </style>
