@@ -27,7 +27,7 @@ export interface Course {
 }
 
 export interface Review {
-  review_id: number;
+  reviewId: number;
   courseId: number;
   user: User;
   rating: number;
