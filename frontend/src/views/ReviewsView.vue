@@ -123,12 +123,12 @@
               {{ review.user.displayName }} | Rating: {{ review.rating }}
               <span v-if="review.grade">({{ review.grade }})</span>
             </div>
-            <p>{{ review.comment }}</p>
-            <v-row align="center">
+            <p class="comment">{{ review.comment }}</p>
+            <v-row class="review-footer" align="center">
               {{ review.likes }}
-              <v-btn class="vote-btn" @click= "likeComment(review.review_id)">+</v-btn>
+              <v-btn class="vote-btn" icon="mdi-thumb-up-outline" @click= "likeComment(review.review_id)"></v-btn>
               {{ review.dislikes }}
-              <v-btn class="vote-btn" @click= "dislikeComment(review.review_id)">-</v-btn>
+              <v-btn class="vote-btn" icon="mdi-thumb-down-outline" @click= "dislikeComment(review.review_id)"></v-btn>
               <div class="font-weight-bold">
                 Workload: {{ review.workload }} | Content Complexity: {{ review.contentComplexity }}
                 | Teaching Clarity:
@@ -343,11 +343,19 @@ onMounted(() => {
   box-shadow: none;
   font-size: 12px;
   padding: 4px 8px;
-  margin-top: 16px;
 }
 
 .vote-btn:hover {
   background-color: #333;
   color: #fff;
+}
+
+.comment {
+  padding-left: 10px;
+  margin: 16px 0;
+}
+
+.review-footer {
+  padding-right: 14px;
 }
 </style>

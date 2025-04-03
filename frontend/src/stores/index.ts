@@ -35,11 +35,8 @@ export interface Review {
   workload: number;
   teachingClarity: number;
   contentComplexity: number;
-  likes: number;
-  dislikes: number;
   grade: string;
   date: string;
-
 }
 
 
